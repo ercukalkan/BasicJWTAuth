@@ -36,7 +36,7 @@ public class LoginController(IConfiguration _config, ILogger<LoginController> _l
         {
             new Claim(JwtRegisteredClaimNames.Sub, login.UserName!),
             new Claim(JwtRegisteredClaimNames.Email, "test@test.com"),
-            new Claim("JoinDate", DateTime.Now.ToString("yyyy-MM-dd")),
+            new Claim("JoinDate", DateTime.Now.AddYears(-15).ToString("yyyy-MM-dd")),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 

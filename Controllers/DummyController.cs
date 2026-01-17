@@ -5,20 +5,36 @@ namespace JWT_Practice.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class DummyController(ILogger<DummyController> _logger)
+public class DummyController(ILogger<DummyController> _logger) : ControllerBase
 {
     [Authorize]
     [HttpGet("getdummy")]
-    public ActionResult<IList<string>> GetDummyValues([FromQuery] int length)
+    public ActionResult<IList<string>> GetDummyValues()
     {
-        _logger.LogTrace("LIST IS BEING CREATED");
-
+        var currentUser = HttpContext.User;
+        int spentTimeWithCompany = 0;
         List<string> list = [];
 
-        for (int i = 0; i < length; i++)
-            list.Add($"value {i}");
+        if (currentUser.HasClaim(c => c.Type == "JoinDate"))
+        {
+            DateTime date = DateTime.Parse(currentUser.Claims.FirstOrDefault(c => c.Type == "JoinDate")!.Value);
+            spentTimeWithCompany = DateTime.Today.Year - date.Year;
+        }
 
-        _logger.LogError("LIST HAS BEEN CREATED");
+        if (spentTimeWithCompany > 5)
+        {
+            _logger.LogWarning("LIST IS BEING CREATED");
+
+            for (int i = 0; i < spentTimeWithCompany; i++)
+                list.Add($"more than 5 years: {i * 5}");
+        }
+        else
+        {
+            for (int i = 0; i < 3; i++)
+                list.Add($"value {i}");
+        }
+
+        _logger.LogWarning("LIST HAS BEEN CREATED");
 
         return list;
     }
