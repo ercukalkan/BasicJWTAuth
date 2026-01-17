@@ -4,5 +4,5 @@ namespace JWT_Practice.Services.Interfaces;
 
 public interface IAuthService
 {
-    public LoginResponseDTO Login(LoginRequestDTO loginRequest, string token);
+    public LoginResponseDTO Login(LoginRequestDTO loginRequest);
 }

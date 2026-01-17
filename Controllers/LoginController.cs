@@ -10,18 +10,11 @@ namespace JWT_Practice.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class LoginController(
-    ILogger<LoginController> _logger,
-    IAuthService authService,
-    ITokenService tokenService) : Controller
+public class LoginController(IAuthService authService) : Controller
 {
     [HttpPost("login")]
     public IActionResult Login([FromBody] LoginRequestDTO loginRequest)
     {
-        TokenResponseDTO tokenResponse = tokenService.GenerateTokenResponse(new TokenRequestDTO { UserName = loginRequest.UserName });
-
-        _logger.LogCritical("JWT TOKEN HAS BEEN CREATED FOR User: {USERNAME}", loginRequest.UserName!);
-
-        return Ok(authService.Login(loginRequest, tokenResponse.Token!));
+        return Ok(authService.Login(loginRequest));
     }
 }

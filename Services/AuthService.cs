@@ -3,9 +3,9 @@ using JWT_Practice.Services.Interfaces;
 
 namespace JWT_Practice.Services;
 
-public class AuthService : IAuthService
+public class AuthService(ITokenService tokenService) : IAuthService
 {
-    public LoginResponseDTO Login(LoginRequestDTO loginRequest, string token)
+    public LoginResponseDTO Login(LoginRequestDTO loginRequest)
     {
         LoginResponseDTO loginResponse = null!;
 
@@ -15,7 +15,7 @@ public class AuthService : IAuthService
             {
                 UserName = loginRequest.UserName,
                 IsAuthenticated = true,
-                Token = token
+                Token = tokenService.GenerateTokenResponse(new TokenRequestDTO { UserName = loginRequest.UserName }).Token
             };
         }
 
