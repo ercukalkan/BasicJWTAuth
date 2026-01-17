@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
-using JWT_Practice.Models;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using JWT_Practice.DTOs;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace JWT_Practice.Controllers;
 
@@ -12,56 +12,42 @@ namespace JWT_Practice.Controllers;
 public class LoginController(IConfiguration _config, ILogger<LoginController> _logger) : Controller
 {
     [HttpPost("login")]
-    public IActionResult Login([FromBody] UserModel login)
+    public IActionResult Login([FromBody] LoginRequestDTO loginRequest)
     {
-        IActionResult response = Unauthorized();
-
-        var user = AuthenticateUser(login);
-
-        if (user != null)
+        if (loginRequest.UserName == "test" && loginRequest.Password == "1234")
         {
-            var tokenString = GenerateJWT(user);
-            response = Ok(new { Token = tokenString });
+            var claims = new List<Claim>
+            {
+                new (JwtRegisteredClaimNames.Sub, loginRequest.UserName),
+                new (JwtRegisteredClaimNames.Iss, _config["JWT:Issuer"]!),
+                new (JwtRegisteredClaimNames.Email, "test@test.com"),
+                new ("JoinDate", DateTime.Now.AddYears(-10).ToString("yyyy-MM-dd"))
+            };
+
+            JwtSecurityToken token = new
+            (
+                issuer: _config["JWT:Issuer"],
+                audience: _config["JWT:Issuer"],
+                claims: claims,
+                expires: DateTime.Now.AddMinutes(5),
+                signingCredentials: new SigningCredentials
+                (
+                    new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Key"]!)),
+                    SecurityAlgorithms.HmacSha256
+                )
+            );
+
+            _logger.LogCritical("JWT TOKEN HAS BEEN CREATED FOR User: {USERNAME}", loginRequest.UserName);
+
+            var loginResponse = new LoginResponseDTO
+            {
+                UserName = loginRequest.UserName,
+                Token = new JwtSecurityTokenHandler().WriteToken(token)
+            };
+
+            return Ok(loginResponse);
         }
 
-        return response;
-    }
-
-    private string GenerateJWT(UserModel login)
-    {
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Key"]!));
-        var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-        var claims = new[]
-        {
-            new Claim(JwtRegisteredClaimNames.Sub, login.UserName!),
-            new Claim(JwtRegisteredClaimNames.Email, "test@test.com"),
-            new Claim("JoinDate", DateTime.Now.AddYears(-15).ToString("yyyy-MM-dd")),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-        };
-
-        var token = new JwtSecurityToken(
-            _config["JWT:Issuer"],
-            _config["JWT:Issuer"],
-            claims,
-            expires: DateTime.Now.AddMinutes(5),
-            signingCredentials: credentials
-        );
-
-        _logger.LogCritical("JWT TOKEN HAS BEEN CREATED FOR {USERNAME}", login.UserName);
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
-    }
-
-    private static UserModel? AuthenticateUser(UserModel login)
-    {
-        UserModel user = null!;
-
-        if (login.UserName == "ercu")
-        {
-            user = new UserModel { UserName = "ercuKalkan", Password = "test1234" };
-        }
-
-        return user;
+        return NotFound();
     }
 }
