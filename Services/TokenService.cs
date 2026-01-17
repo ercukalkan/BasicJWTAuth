@@ -11,7 +11,7 @@ public class TokenService(IConfiguration _config) : ITokenService
 {
     public TokenResponseDTO GenerateTokenResponse(TokenRequestDTO tokenRequest)
     {
-        TokenResponseDTO tokenResponse = null!;
+        TokenResponseDTO tokenResponse;
 
         var claims = new List<Claim>
         {
@@ -19,10 +19,10 @@ public class TokenService(IConfiguration _config) : ITokenService
             new (JwtRegisteredClaimNames.Iss, _config["JWT:Issuer"]!)
         };
 
-        SymmetricSecurityKey symmetricSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Key"]!));
+        SymmetricSecurityKey symmetricSecurityKey = new(Encoding.UTF8.GetBytes(_config["JWT:Key"]!));
         SigningCredentials signingCredentials = new(symmetricSecurityKey, SecurityAlgorithms.HmacSha256);
 
-        JwtSecurityToken token = new JwtSecurityToken(
+        JwtSecurityToken token = new(
             issuer: _config["JWT:Issuer"],
             audience: _config["JWT:Issuer"],
             claims: claims,
