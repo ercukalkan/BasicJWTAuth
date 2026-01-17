@@ -3,6 +3,7 @@ using JWT_Practice.Models;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace JWT_Practice.Controllers;
 
@@ -31,10 +32,18 @@ public class LoginController(IConfiguration _config, ILogger<LoginController> _l
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Key"]!));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, login.UserName!),
+            new Claim(JwtRegisteredClaimNames.Email, "test@test.com"),
+            new Claim("JoinDate", DateTime.Now.ToString("yyyy-MM-dd")),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
+
         var token = new JwtSecurityToken(
             _config["JWT:Issuer"],
             _config["JWT:Issuer"],
-            null,
+            claims,
             expires: DateTime.Now.AddMinutes(5),
             signingCredentials: credentials
         );
