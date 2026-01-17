@@ -1,4 +1,6 @@
 using System.Text;
+using JWT_Practice.Services;
+using JWT_Practice.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -22,6 +24,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"]!))
     };
 });
+
+builder.Services.AddTransient<IAuthService, AuthService>();
 
 builder.Services.AddAuthorization();
 
